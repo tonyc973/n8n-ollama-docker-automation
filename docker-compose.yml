@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  n8n:
+    image: n8n.io/n8n
+    restart: always
+    ports:
+      - "5678:5678"
+    volumes:
+      - ./n8n-data:/home/node/.n8n
+    environment:
+      - N8N_HOST=${SUBDOMAIN}.${BASE_DOMAIN} # Replace with your domain/IP if going public
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=${N8N_WEBHOOK_URL} # e.g. http://localhost:5678/
+      - VUE_APP_URL_BASE_API=${N8N_WEBHOOK_URL}
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_USERNAME}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_PASSWORD}
+      - GENERIC_TIMEZONE=Europe/Bucharest # Or your desired timezone
+    depends_on:
+      - ollama
+
+  ollama:
+    image: ollama/ollama
+    restart: always
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./ollama-data:/root/.ollama
+    command: serve
+    env_file:
+      - ./.env # For any Ollama specific environment variables (e.g., http_proxy)
+
+volumes:
+  n8n-data:
+  ollama-data:
